@@ -1,0 +1,23 @@
+name: Put Tiny World online
+on:
+  push:
+    branches: [main]
+    paths: ['tiny-world-*.zip']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: for f in tiny-world-*.zip; do unzip -qo "$f" -d _site; done
+      - uses: actions/upload-pages-artifact@v5
+      - id: d
+        uses: actions/deploy-pages@v5
